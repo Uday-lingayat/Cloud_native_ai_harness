@@ -1,8 +1,11 @@
 from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
 
 import pytest
 from app.db import create_db_engine, init_db
+from app.events import emit_event, list_events
 from app.models import Event, Task
 from app.runner.state_machine import InvalidTransition, transition_status
 from sqlalchemy import Engine, select
@@ -154,3 +157,57 @@ def test_transition_transaction_and_stale_session(engine: Engine) -> None:
             transition_status(session, task.id, "unknown")
         with pytest.raises(LookupError):
             transition_status(session, "missing", "starting")
+
+
+def test_event_history_and_rollback(engine: Engine) -> None:
+    with Session(engine) as session, session.begin():
+        session.add_all(
+            [
+                Task(id=key, repo_url="demo", prompt="repair", test_command="pytest")
+                for key in ("first", "second")
+            ]
+        )
+        emit_event("first", "queued", {"value": [1]}, session=session)
+        emit_event("second", "queued", {}, session=session)
+    with Session(engine) as session:
+        transition_status(session, "first", "starting")
+        session.rollback()
+        transition_status(session, "first", "starting")
+        with pytest.raises(InvalidTransition):
+            transition_status(session, "first", "starting")
+        emit_event("first", "tool_result", {"exit_code": 0}, session=session)
+        session.commit()
+    with Session(engine) as session:
+        assert [(e.seq, e.type, e.data) for e in list_events(session, "first")] == [
+            (1, "queued", {"value": [1]}),
+            (2, "status_change", {"status": "starting"}),
+            (3, "tool_result", {"exit_code": 0}),
+        ]
+        assert [e.seq for e in list_events(session, "first", after_seq=1)] == [2, 3]
+        assert list_events(session, "first", after_seq=3) == []
+        assert [e.seq for e in list_events(session, "second")] == [1]
+
+
+def test_concurrent_event_writers(engine: Engine) -> None:
+    with Session(engine) as session, session.begin():
+        session.add(
+            Task(id="shared", repo_url="demo", prompt="repair", test_command="pytest")
+        )
+    barrier = Barrier(4)
+
+    def append(worker: int) -> None:
+        barrier.wait(timeout=10)
+        for i in range(5):
+            with Session(engine) as session, session.begin():
+                emit_event(
+                    "shared", "tool_result", {"worker": worker, "i": i}, session=session
+                )
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(append, range(4)))
+    with Session(engine) as session:
+        history = list_events(session, "shared")
+        assert [e.seq for e in history] == list(range(1, 21))
+        assert {(e.data["worker"], e.data["i"]) for e in history} == {
+            (worker, i) for worker in range(4) for i in range(5)
+        }

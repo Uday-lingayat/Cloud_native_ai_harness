@@ -1,6 +1,7 @@
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
+from app.events import emit_event
 from app.models import Task
 
 # Keyed by destination so SQLite can check the source state in the same UPDATE.
@@ -31,6 +32,7 @@ def transition_status(session: Session, task_id: str, new_status: str) -> None:
         change = change.values(finished_at=func.current_timestamp())
 
     if session.scalar(change.returning(Task.id)) is not None:
+        emit_event(task_id, "status_change", {"status": new_status}, session=session)
         return
     current = session.scalar(select(Task.status).where(Task.id == task_id))
     if current is None:
