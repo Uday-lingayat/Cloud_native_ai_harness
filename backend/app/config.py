@@ -5,6 +5,27 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
+def _environment(env_file: Path) -> dict[str, str]:
+    # .env.example uses one KEY=value per line. Process settings take priority.
+    values = {}
+    if env_file.is_file():
+        for line in env_file.read_text(encoding="utf-8-sig").splitlines():
+            key, sep, value = line.strip().partition("=")
+            if sep and (
+                key.strip().startswith("LLM_") or key.strip() == "DATABASE_URL"
+            ):
+                value = value.strip()
+                if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+                    value = value[1:-1]
+                values[key.strip()] = value
+    values.update(os.environ)
+    return values
+
+
+def database_url(env_file: Path = Path(".env")) -> str:
+    return _environment(env_file).get("DATABASE_URL", "sqlite:///db.sqlite3")
+
+
 @dataclass(frozen=True)
 class LLMSettings:
     provider: str
@@ -16,17 +37,7 @@ class LLMSettings:
 
     @classmethod
     def load(cls, env_file: Path = Path(".env")) -> "LLMSettings":
-        # .env.example uses one KEY=value per line. Process settings take priority.
-        values = {}
-        if env_file.is_file():
-            for line in env_file.read_text(encoding="utf-8-sig").splitlines():
-                key, sep, value = line.strip().partition("=")
-                if sep and key.strip().startswith("LLM_"):
-                    value = value.strip()
-                    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-                        value = value[1:-1]
-                    values[key.strip()] = value
-        values.update(os.environ)
+        values = _environment(env_file)
         settings = cls(
             values.get("LLM_PROVIDER", "mock").strip(),
             values.get("LLM_BASE_URL", "").strip(),

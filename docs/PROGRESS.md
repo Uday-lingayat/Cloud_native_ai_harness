@@ -3,12 +3,14 @@
 ## Current state
 
 - **Current phase:** Phase 2
-- **Last completed milestone:** 1.5 Agent loop (Phase 1 exit verified)
-- **Current milestone:** 2.1 DB models and setup (pending)
+- **Last completed milestone:** 2.1 DB models and setup
+- **Current milestone:** 2.2 Task state machine (pending)
 - **Last updated:** 2026-11-27
-- **Does `make test` pass?** All 20 passed with Docker running, with zero skips.
+- **Does `make test` pass?** All 22 passed with Docker running, with zero skips.
 
 ## What works right now
+
+From the repository root, run `.\.venv\Scripts\python.exe -m app.db` to create the SQLite task and event tables. The default file is `db.sqlite3`; override it with `DATABASE_URL` in the environment or root `.env`. Running setup again preserves existing rows.
 
 `make setup` installs the backend package, pytest, and Ruff in the project's Python 3.11 virtual environment. The example environment lists all six LLM settings and defaults to `mock`.
 
@@ -18,7 +20,7 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Implement milestone 2.1, SQLite task and event models with create/read tests.
+Implement milestone 2.2, the task state machine and its transition tests.
 
 ## Known issues / open questions
 
@@ -41,7 +43,7 @@ make lint
 make demo
 ```
 
-Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `20 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
+Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `22 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
 
 ```text
 buggy_calc: 3 passed, 1 failed
@@ -85,6 +87,10 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-27 — SQLite storage
+
+Completed milestone 2.1 using the approved SQLAlchemy dependency from D-05. Verified that a queued task and its JSON event survived closing and reopening the database and repeating schema setup. Tested foreign keys, positive sequence numbers, and uniqueness of sequence numbers within each task. The initialization command succeeded, all 22 tests passed, and Ruff passed lint and formatting. Next is milestone 2.2.
 
 ### 2026-11-27 — Phase 1 exit
 
