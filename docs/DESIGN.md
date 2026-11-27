@@ -43,6 +43,7 @@ Non-goal: being production-grade or feature-complete.
 ```
 queued -> starting -> running -> succeeded
                          |-----> failed
+starting ----------------------> failed      (sandbox or repository setup error)
 any non-terminal state  -------> cancelled   (Phase 4, optional)
 ```
 Allowed transitions live in one place (`transition_status`). Terminal states: succeeded, failed, cancelled.

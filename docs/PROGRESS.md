@@ -3,10 +3,10 @@
 ## Current state
 
 - **Current phase:** Phase 2
-- **Last completed milestone:** 2.3 Event persistence
-- **Current milestone:** 2.4 Task runner (pending)
+- **Last completed milestone:** 2.4 Task runner
+- **Current milestone:** 2.5 FastAPI endpoints (pending)
 - **Last updated:** 2026-11-27
-- **Does `make test` pass?** All 61 passed with Docker running, with zero skips.
+- **Does `make test` pass?** All 66 passed with Docker running, with zero skips.
 
 ## What works right now
 
@@ -20,7 +20,7 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Implement milestone 2.4, the runner that drives a task through sandbox setup, agent execution, independent verification, and cleanup.
+Implement milestone 2.5, the task creation, listing, detail, event history, and health endpoints.
 
 ## Known issues / open questions
 
@@ -43,7 +43,7 @@ make lint
 make demo
 ```
 
-Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `61 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
+Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `66 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
 
 ```text
 buggy_calc: 3 passed, 1 failed
@@ -87,6 +87,12 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-27 — Task runner
+
+Completed milestone 2.4. Call `await run_task(task_id, db_engine)` from `app.runner.tasks` for a queued row. The repository identifiers supported here are `demo_repos/buggy_calc` and `demo_repos/date_ranges`, with their manifest test commands. Blocking Docker, Git, LLM, and SQLite work runs on a worker thread. Each model response persists usage and progress. The runner stores the patch and uses a fresh container with the original tests to decide success.
+
+Setup failures now follow `starting → failed`. Live Docker tests verified both fixture repairs, a false success report, agent-error cleanup, and rejection of duplicate dispatch. A separate test covered repository setup failure. All 66 tests passed, Ruff passed, the mock CLI demo printed its verified one-line patch, and the final labeled-container check returned zero IDs. Next is milestone 2.5.
 
 ### 2026-11-27 — Event persistence
 

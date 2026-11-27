@@ -103,6 +103,7 @@ def test_status_transitions(engine: Engine, source: str, destination: str) -> No
         ("starting", "running"),
         ("running", "succeeded"),
         ("running", "failed"),
+        ("starting", "failed"),
         ("queued", "cancelled"),
         ("starting", "cancelled"),
         ("running", "cancelled"),

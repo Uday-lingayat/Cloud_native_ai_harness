@@ -9,7 +9,7 @@ _ALLOWED_FROM = {
     "starting": ("queued",),
     "running": ("starting",),
     "succeeded": ("running",),
-    "failed": ("running",),
+    "failed": ("starting", "running"),
     "cancelled": ("queued", "starting", "running"),
 }
 
