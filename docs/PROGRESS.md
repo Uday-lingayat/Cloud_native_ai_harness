@@ -3,10 +3,10 @@
 ## Current state
 
 - **Current phase:** Phase 2
-- **Last completed milestone:** 2.1 DB models and setup
-- **Current milestone:** 2.2 Task state machine (pending)
+- **Last completed milestone:** 2.2 Task state machine
+- **Current milestone:** 2.3 Event persistence (pending)
 - **Last updated:** 2026-11-27
-- **Does `make test` pass?** All 22 passed with Docker running, with zero skips.
+- **Does `make test` pass?** All 59 passed with Docker running, with zero skips.
 
 ## What works right now
 
@@ -20,7 +20,7 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Implement milestone 2.2, the task state machine and its transition tests.
+Implement milestone 2.3, persisting events with ordered, gap-free per-task sequence numbers.
 
 ## Known issues / open questions
 
@@ -43,7 +43,7 @@ make lint
 make demo
 ```
 
-Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `22 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
+Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `59 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
 
 ```text
 buggy_calc: 3 passed, 1 failed
@@ -87,6 +87,10 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-27 — Task state machine
+
+Completed milestone 2.2. `transition_status(session, task_id, new_status)` checks the stored state and updates the row atomically in the caller's transaction. Entering `starting` sets the start time, and entering a terminal state sets the finish time. The table includes the cancellation edges in DESIGN.md for future callers. SQLite tests covered all 36 state pairs, a stale session, rollback, an unknown destination and a missing task. All 59 tests passed and Ruff passed lint and formatting. Next is milestone 2.3.
 
 ### 2026-11-27 — SQLite storage
 

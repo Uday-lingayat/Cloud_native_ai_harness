@@ -49,7 +49,7 @@ Do not start a phase until the previous phase's exit check passes.
 **Goal:** start a task with an HTTP request, read the result later.
 
 - [x] **2.1 DB models + migrations/setup**: `tasks` and `events` tables (SQLite). *Done when:* tests create and read rows.
-- [ ] **2.2 State machine**: `transition_status` with allowed transitions. *Done when:* invalid transitions raise; tests cover all of them.
+- [x] **2.2 State machine**: `transition_status` with allowed transitions. *Done when:* invalid transitions raise; tests cover all of them.
 - [ ] **2.3 `emit_event`**: writes to DB with per-task `seq`. *Done when:* events come back ordered with no gaps.
 - [ ] **2.4 Runner**: full lifecycle (starting, repo prep, agent loop, our own test run, git diff, final status, destroy in `finally`). *Done when:* a runner test with MockLLM goes from `queued` to `succeeded` with a stored patch, and the sandbox is gone even when the agent errors.
 - [ ] **2.5 FastAPI endpoints**: `POST /tasks`, `GET /tasks`, `GET /tasks/{id}`, `GET /tasks/{id}/events`, `/health`; runner started as an asyncio background task. *Done when:* `curl -X POST /tasks` followed by polling `GET /tasks/{id}` shows `succeeded` and a patch.
