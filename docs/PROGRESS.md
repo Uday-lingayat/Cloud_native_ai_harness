@@ -39,6 +39,7 @@ Implement milestone 2.6 and repeat the curl submission and polling check against
 
 ## Known issues / open questions
 
+- Milestone 2.6 needs a decision on Docker engine access for the Compose backend. The runner uses the Docker SDK to start both the repair sandbox and the independent verification sandbox. A host socket mount would give the backend control of the Docker Desktop engine and requires approval under AGENTS.md.
 - The API tests currently emit one Starlette deprecation warning for the httpx TestClient transport.
 
 ## How to run the current demo
@@ -102,6 +103,10 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-28 — Compose isolation review
+
+Traced the API submission path to the runner's Docker client. Requested a choice between backend-only access to the Desktop engine and a dedicated engine before configuring Compose. Milestone 2.6 remains open.
 
 ### 2026-11-28 — Task HTTP API
 
