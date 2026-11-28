@@ -55,7 +55,7 @@ Do not start a phase until the previous phase's exit check passes.
 - [x] **2.5 FastAPI endpoints**: `POST /tasks`, `GET /tasks`, `GET /tasks/{id}`, `GET /tasks/{id}/events`, `/health`; runner started as an asyncio background task. *Done when:* `curl -X POST /tasks` followed by polling `GET /tasks/{id}` shows `succeeded` and a patch.
 - [x] **2.6 `docker-compose.yml`** for the backend. *Done when:* `docker compose up` brings the API up and the curl flow works.
 
-**Phase 2 exit check:** curl flow works with a real provider on a demo repo; documented in PROGRESS.md.
+- [x] **Phase 2 exit check:** curl flow works with a real provider on a demo repo; documented in PROGRESS.md.
 
 ---
 

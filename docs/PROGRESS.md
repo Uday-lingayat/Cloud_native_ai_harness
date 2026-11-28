@@ -2,9 +2,9 @@
 
 ## Current state
 
-- **Current phase:** Phase 2
-- **Last completed milestone:** 2.6 Docker Compose for the backend
-- **Current milestone:** Phase 2 exit check (pending)
+- **Current phase:** Phase 3
+- **Last completed milestone:** Phase 2 exit check
+- **Current milestone:** 3.1 SSE endpoint (pending)
 - **Last updated:** 2026-11-28
 - **Does `make test` pass?** All 68 passed with Docker running, with zero skips.
 
@@ -45,7 +45,7 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Run the Phase 2 exit check with an approved real provider on one demo task and record the model, result, and usage.
+Implement milestone 3.1 and verify with `curl -N` that the task stream delivers history followed by live events in sequence.
 
 ## Known issues / open questions
 
@@ -112,6 +112,14 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-28 — Phase 2 exit
+
+Submitted one committed calculator task to the local Uvicorn API with `curl.exe -X POST` and polled its detail endpoint. Task `ee8655ae1c2d44889d7b580a5fd1205c` reached `succeeded`. The baseline had three passes and one failure. The returned patch changed `left // right` to `left / right`, and all four original tests passed in the fresh verification sandbox.
+
+OpenRouter's `openrouter/free` route reported 8,504 input and 556 output tokens across seven responses. Steps 1 and 3 used `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, step 2 used `baidu/ernie-5.5-flash-preview:free`, step 4 used `liquid/lfm-3-1.7b:free`, steps 5 and 6 used `recursive/flint-v1.0:free`, and step 7 used `nvidia/nemotron-3.5-super-vl:free`. Provider retries were disabled.
+
+All 68 backend tests ran and passed. Ruff lint and formatting passed. After the acceptance assertions passed, Windows briefly held the temporary SQLite file open. Removed the database and its empty directory on a separate cleanup attempt.
 
 ### 2026-11-28 — Compose backend
 
