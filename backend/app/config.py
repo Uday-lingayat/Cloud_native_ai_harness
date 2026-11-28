@@ -26,6 +26,11 @@ def database_url(env_file: Path = Path(".env")) -> str:
     return _environment(env_file).get("DATABASE_URL", "sqlite:///db.sqlite3")
 
 
+def fixture_archive_dir() -> Path | None:
+    location = os.environ.get("CODEHARNESS_FIXTURE_ARCHIVES")
+    return Path(location) if location else None
+
+
 @dataclass(frozen=True)
 class LLMSettings:
     provider: str

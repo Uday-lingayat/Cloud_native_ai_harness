@@ -7,6 +7,10 @@ Format: Decision, Why, Alternatives not chosen, Revisit when.
 
 ---
 
+### D-18 Docker Desktop socket for the trusted Compose backend
+
+Approved on 2026-11-28 for milestone 2.6. The backend may mount the Linux engine socket at `/var/run/docker.sock` to create and destroy task containers. This gives the backend control of the Docker Desktop engine. Publish the API on host loopback only. Each task sandbox runs offline with only its anonymous workspace volume. The Compose backend uses MockLLM for local verification.
+
 ### D-16 Host verification of committed demo fixtures
 - **Decision:** Verify our own committed demo repos and reference fixes on temporary copies in the local Python 3.11 virtual environment. User repos and agent-edited task code run only in sandboxes.
 - **Why:** Each fixture needs a reproducible failing baseline and a passing reference fix before it can be used in a sandbox or evaluation.

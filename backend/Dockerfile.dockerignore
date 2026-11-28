@@ -1,0 +1,7 @@
+**
+!pyproject.toml
+!backend/app/**/*.py
+!.git/HEAD
+!.git/refs/**
+!.git/packed-refs
+!.git/objects/**

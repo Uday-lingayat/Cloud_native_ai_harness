@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    init: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+    environment:
+      DATABASE_URL: sqlite:////data/db.sqlite3
+      LLM_PROVIDER: mock
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - backend-data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  backend-data:

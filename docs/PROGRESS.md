@@ -3,12 +3,22 @@
 ## Current state
 
 - **Current phase:** Phase 2
-- **Last completed milestone:** 2.5 FastAPI endpoints
-- **Current milestone:** 2.6 Docker Compose for the backend (pending)
+- **Last completed milestone:** 2.6 Docker Compose for the backend
+- **Current milestone:** Phase 2 exit check (pending)
 - **Last updated:** 2026-11-28
 - **Does `make test` pass?** All 68 passed with Docker running, with zero skips.
 
 ## What works right now
+
+For the Compose demo, use Docker Desktop in Linux container mode and run these commands from the repository root. The build packages demo fixtures from Git HEAD, so run it in a regular Git checkout. Task history lives in the `backend-data` volume.
+
+```powershell
+make sandbox-image
+docker compose up --build --wait
+curl.exe -fsS http://127.0.0.1:8000/health
+.\scripts\verify_compose.ps1
+docker compose down
+```
 
 To submit a demo task, start the API from the repository root in PowerShell with Docker Desktop running and the sandbox image built.
 
@@ -35,11 +45,10 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Implement milestone 2.6 and repeat the curl submission and polling check against the backend started with Docker Compose.
+Run the Phase 2 exit check with an approved real provider on one demo task and record the model, result, and usage.
 
 ## Known issues / open questions
 
-- Milestone 2.6 needs a decision on Docker engine access for the Compose backend. The runner uses the Docker SDK to start both the repair sandbox and the independent verification sandbox. A host socket mount would give the backend control of the Docker Desktop engine and requires approval under AGENTS.md.
 - The API tests currently emit one Starlette deprecation warning for the httpx TestClient transport.
 
 ## How to run the current demo
@@ -103,6 +112,10 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-28 — Compose backend
+
+Recorded the approved backend socket mount in D-18. Ran `docker compose -p codeharness-m26 up --build --wait` on Docker Desktop and verified the loopback binding. The PowerShell curl check returned a successful calculator patch and four independent test passes with MockLLM. Inspected both task containers during the repeat run. Each had network mode `none` and a single workspace volume. Both were removed after completion. Stopped the verification stack with `docker compose down`. All 68 local tests ran and passed, and Ruff lint and formatting passed.
 
 ### 2026-11-28 — Compose isolation review
 

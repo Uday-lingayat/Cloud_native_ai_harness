@@ -53,7 +53,7 @@ Do not start a phase until the previous phase's exit check passes.
 - [x] **2.3 `emit_event`**: writes to DB with per-task `seq`. *Done when:* events come back ordered with no gaps.
 - [x] **2.4 Runner**: full lifecycle (starting, repo prep, agent loop, our own test run, git diff, final status, destroy in `finally`). *Done when:* a runner test with MockLLM goes from `queued` to `succeeded` with a stored patch, and the sandbox is gone even when the agent errors.
 - [x] **2.5 FastAPI endpoints**: `POST /tasks`, `GET /tasks`, `GET /tasks/{id}`, `GET /tasks/{id}/events`, `/health`; runner started as an asyncio background task. *Done when:* `curl -X POST /tasks` followed by polling `GET /tasks/{id}` shows `succeeded` and a patch.
-- [ ] **2.6 `docker-compose.yml`** for the backend. *Done when:* `docker compose up` brings the API up and the curl flow works.
+- [x] **2.6 `docker-compose.yml`** for the backend. *Done when:* `docker compose up` brings the API up and the curl flow works.
 
 **Phase 2 exit check:** curl flow works with a real provider on a demo repo; documented in PROGRESS.md.
 

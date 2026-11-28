@@ -14,7 +14,7 @@ from zipfile import ZipFile
 import docker
 
 from app.agent.loop import EmitEvent, RepairTask, run_agent
-from app.config import LLMSettings
+from app.config import LLMSettings, fixture_archive_dir
 from app.llm.base import LLM, Reply, ToolCall
 from app.llm.factory import get_llm
 from app.sandbox.docker_sandbox import DockerSandbox
@@ -88,6 +88,16 @@ def snapshot(repo_url: str) -> Iterator[Path]:
             "Unsupported repository. Choose a committed demo repository."
         )
     name = Path(repo_url).name
+    # Compose ships the same git archives used locally, without repository history.
+    packaged = fixture_archive_dir()
+    if packaged is not None:
+        with (
+            TemporaryDirectory() as directory,
+            ZipFile(packaged / f"{name}.zip") as files,
+        ):
+            files.extractall(directory)
+            yield Path(directory) / repo_url
+        return
     archive = subprocess.check_output(
         [
             "git",
