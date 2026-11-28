@@ -3,12 +3,27 @@
 ## Current state
 
 - **Current phase:** Phase 2
-- **Last completed milestone:** 2.4 Task runner
-- **Current milestone:** 2.5 FastAPI endpoints (pending)
-- **Last updated:** 2026-11-27
-- **Does `make test` pass?** All 66 passed with Docker running, with zero skips.
+- **Last completed milestone:** 2.5 FastAPI endpoints
+- **Current milestone:** 2.6 Docker Compose for the backend (pending)
+- **Last updated:** 2026-11-28
+- **Does `make test` pass?** All 68 passed with Docker running, with zero skips.
 
 ## What works right now
+
+To submit a demo task, start the API from the repository root in PowerShell with Docker Desktop running and the sandbox image built.
+
+```powershell
+$env:LLM_PROVIDER = 'mock'
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second PowerShell window, submit the calculator task and repeat the last command until the response shows `succeeded` and includes the patch.
+
+```powershell
+$body = @{ repo_url = 'demo_repos/buggy_calc'; prompt = 'Fix calculator division' } | ConvertTo-Json -Compress
+$task = $body | curl.exe -fsS -H 'Content-Type: application/json' --data-binary '@-' http://127.0.0.1:8000/tasks | ConvertFrom-Json
+curl.exe -fsS "http://127.0.0.1:8000/tasks/$($task.id)"
+```
 
 From the repository root, run `.\.venv\Scripts\python.exe -m app.db` to create the SQLite task and event tables. The default file is `db.sqlite3`; override it with `DATABASE_URL` in the environment or root `.env`. Running setup again preserves existing rows.
 
@@ -20,11 +35,11 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Implement milestone 2.5, the task creation, listing, detail, event history, and health endpoints.
+Implement milestone 2.6 and repeat the curl submission and polling check against the backend started with Docker Compose.
 
 ## Known issues / open questions
 
-- None blocking the Phase 1 exit.
+- The API tests currently emit one Starlette deprecation warning for the httpx TestClient transport.
 
 ## How to run the current demo
 
@@ -43,7 +58,7 @@ make lint
 make demo
 ```
 
-Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `66 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
+Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `68 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
 
 ```text
 buggy_calc: 3 passed, 1 failed
@@ -87,6 +102,10 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-28 — Task HTTP API
+
+Added FastAPI and Uvicorn with user approval. The API persists submissions before dispatching the runner and supports task listing, detail, incremental event history, and health checks. Verified with curl, MockLLM, a temporary SQLite database, and live Docker. The calculator task returned queued, then succeeded with the division patch. Its 20 events included the baseline (3 passed, 1 failed) and independent check (4 passed). All 68 backend tests passed with zero skips. Ruff lint and formatting passed.
 
 ### 2026-11-27 — Task runner
 
