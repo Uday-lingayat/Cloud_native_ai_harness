@@ -3,10 +3,10 @@
 ## Current state
 
 - **Current phase:** Phase 3
-- **Last completed milestone:** Phase 2 exit check
-- **Current milestone:** 3.1 SSE endpoint (pending)
+- **Last completed milestone:** 3.1 SSE endpoint
+- **Current milestone:** 3.2 Frontend scaffold (pending)
 - **Last updated:** 2026-11-28
-- **Does `make test` pass?** All 68 passed with Docker running, with zero skips.
+- **Does `make test` pass?** All 69 passed with Docker running, with zero skips.
 
 ## What works right now
 
@@ -35,6 +35,14 @@ $task = $body | curl.exe -fsS -H 'Content-Type: application/json' --data-binary 
 curl.exe -fsS "http://127.0.0.1:8000/tasks/$($task.id)"
 ```
 
+To watch the task after submitting it, run the following in the same PowerShell window:
+
+```powershell
+curl.exe -N "http://127.0.0.1:8000/tasks/$($task.id)/stream"
+```
+
+The stream replays committed history and follows new events until completion. Each SSE ID is the task event sequence number. To resume, supply the last sequence received in the `Last-Event-ID` header or the `after_seq` query parameter. If both are present, the stream uses the larger value.
+
 From the repository root, run `.\.venv\Scripts\python.exe -m app.db` to create the SQLite task and event tables. The default file is `db.sqlite3`; override it with `DATABASE_URL` in the environment or root `.env`. Running setup again preserves existing rows.
 
 `make setup` installs the backend package, pytest, and Ruff in the project's Python 3.11 virtual environment. The example environment lists all six LLM settings and defaults to `mock`.
@@ -45,7 +53,7 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Implement milestone 3.1 and verify with `curl -N` that the task stream delivers history followed by live events in sequence.
+Implement milestone 3.2, the React and Vite scaffold with a polling task list and a new task form.
 
 ## Known issues / open questions
 
@@ -68,7 +76,7 @@ make lint
 make demo
 ```
 
-Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `68 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
+Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `69 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
 
 ```text
 buggy_calc: 3 passed, 1 failed
@@ -112,6 +120,10 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-28 - Task event streaming
+
+Verified live delivery with curl against a local API and an offline Docker calculator task using MockLLM. The first frame arrived while task `0e9bc7bdd7d84f83bc5b96865d3d9c9d` was starting. All 20 frames matched stored history through the final done event. Reconnecting with `Last-Event-ID: 5` and `after_seq=2` returned exactly events 6 through 20. The API regression test also covers multi-batch replay and reconnect after completion.
 
 ### 2026-11-28 — Phase 2 exit
 

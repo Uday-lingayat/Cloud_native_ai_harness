@@ -1,10 +1,14 @@
+import json
 from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import AsyncMock
 
 import pytest
+from app.events import emit_event
 from app.main import app
+from app.runner.state_machine import transition_status
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 
 @pytest.fixture
@@ -51,3 +55,35 @@ def test_reject_invalid_requests(client: TestClient) -> None:
     assert client.get("/tasks").json() == []
     assert client.get("/tasks/missing").status_code == 404
     assert client.get("/tasks/missing/events").status_code == 404
+
+
+def test_stream_replay_and_reconnect(client: TestClient) -> None:
+    body = {"repo_url": "demo_repos/buggy_calc", "prompt": "Fix calculator division"}
+    task_id = client.post("/tasks", json=body).json()["id"]
+    path = f"/tasks/{task_id}"
+    with Session(app.state.db) as session, session.begin():
+        for _ in range(100):
+            emit_event(
+                task_id, "terminal_output", {"output": "first\nsecond"}, session=session
+            )
+        transition_status(session, task_id, "cancelled")
+    history = client.get(f"{path}/events").json()
+    for query, headers, cursor in [
+        ("", {}, 0),
+        ("?after_seq=2", {"Last-Event-ID": "5"}, 5),
+        ("?after_seq=10", {"Last-Event-ID": "5"}, 10),
+    ]:
+        response = client.get(f"{path}/stream{query}", headers=headers)
+        assert response.headers["content-type"].startswith("text/event-stream")
+        assert response.headers["x-accel-buffering"] == "no"
+        frames = response.text.rstrip().split("\n\n")
+        assert len(frames) == len(history[cursor:])
+        for frame, event in zip(frames, history[cursor:], strict=True):
+            ident, data = frame.splitlines()
+            assert ident == f"id: {event['seq']}"
+            assert json.loads(data.removeprefix("data: ")) == event
+    assert client.get(f"{path}/stream?after_seq=102").status_code == 204
+    assert (
+        client.get(f"{path}/stream", headers={"Last-Event-ID": "-1"}).status_code == 422
+    )
+    assert client.get("/tasks/missing/stream").status_code == 404

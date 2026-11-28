@@ -22,10 +22,13 @@ def emit_event(
     )
 
 
-def list_events(session: Session, task_id: str, *, after_seq: int = 0) -> list[Event]:
+def list_events(
+    session: Session, task_id: str, *, after_seq: int = 0, limit: int | None = None
+) -> list[Event]:
     query = (
         select(Event)
         .where(Event.task_id == task_id, Event.seq > after_seq)
         .order_by(Event.seq)
+        .limit(limit)
     )
     return list(session.scalars(query))

@@ -1,8 +1,10 @@
 import asyncio
 import logging
+from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
+from fastapi.responses import StreamingResponse
 from sqlalchemy import Engine, select
 from sqlalchemy.orm import Session
 
@@ -70,3 +72,53 @@ def get_events(
             EventDetail.model_validate(row)
             for row in list_events(session, task_id, after_seq=after_seq)
         ]
+
+
+def _stream_batch(
+    db: Engine, task_id: str, cursor: int
+) -> tuple[list[EventDetail], bool]:
+    with Session(db) as session:
+        # Read completion first so a concurrent final commit cannot hide its events.
+        finished = session.scalar(
+            select(Task.finished_at.is_not(None)).where(Task.id == task_id)
+        )
+        if finished is None:
+            raise HTTPException(status_code=404, detail="Task not found")
+        events = list_events(session, task_id, after_seq=cursor, limit=100)
+        return [EventDetail.model_validate(row) for row in events], finished
+
+
+@router.get("/{task_id}/stream", response_class=StreamingResponse)
+def stream_events(
+    task_id: str,
+    request: Request,
+    after_seq: Annotated[int, Query(ge=0, le=2**63 - 1)] = 0,
+    last_event_id: Annotated[int, Header(ge=0, le=2**63 - 1)] = 0,
+) -> Response:
+    db = request.app.state.db
+    cursor = max(after_seq, last_event_id)
+    first = _stream_batch(db, task_id, cursor)
+    if not first[0] and first[1]:
+        # Tell EventSource to stop reconnecting once it has the complete history.
+        return Response(status_code=204)
+
+    async def frames() -> AsyncIterator[str]:
+        after = cursor
+        batch, finished = first
+        while True:
+            for event in batch:
+                yield f"id: {event.seq}\ndata: {event.model_dump_json()}\n\n"
+                after = event.seq
+            if len(batch) < 100:
+                if finished:
+                    return
+                await asyncio.sleep(0.25)
+            if await request.is_disconnected():
+                return
+            batch, finished = await asyncio.to_thread(_stream_batch, db, task_id, after)
+
+    return StreamingResponse(
+        frames(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
+    )
