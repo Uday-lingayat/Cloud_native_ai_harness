@@ -131,6 +131,10 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 
 ## Session log (newest first, one entry per session)
 
+### 2026-11-29 — Workspace visual update
+
+Updated the task list and detail view to a compact white workspace with a light navigation rail, bordered task cards, and the supplied cream, sage, olive, rust, and deep olive palette. Task history can be searched and filtered by repository or status. Verified search, task navigation, form focus, and the 375-pixel layout in Chrome against the rebuilt Compose app. All 70 backend tests, four frontend tests, the Vite build, and Ruff passed. [Desktop](proof/workspace-design/workspace.png) · [Mobile](proof/workspace-design/mobile.png) · [Task detail](proof/workspace-design/detail.png)
+
 ### 2026-11-29 — Inventory recovery challenge and GitHub commit selection
 
 Made the SQLite warehouse inventory consumer the default dashboard and CLI demo. Its committed baseline fails on lost acknowledgements, overlapping deliveries, missing offsets, and interrupted batches. The reference repair applies stock movements and their per-warehouse checkpoint in one transaction. All eight original tests passed after repair on a temporary host copy and in offline containers, including the concurrent-consumer check.

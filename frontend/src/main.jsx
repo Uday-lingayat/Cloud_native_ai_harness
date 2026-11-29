@@ -5,6 +5,16 @@ import { TaskDetail } from "./TaskDetail.jsx";
 import "./style.css";
 
 const inventoryRepo = "demo_repos/inventory_stream";
+const repositories = {
+  inventory_stream: "Inventory stream",
+  buggy_calc: "Calculator",
+  date_ranges: "Date ranges",
+};
+
+function RepoIcon({ name }) {
+  const glyph = { inventory_stream: "≋", buggy_calc: "±", date_ranges: "▦" };
+  return <span aria-hidden="true" className={`repo-icon ${name}`}>{glyph[name] ?? "›"}</span>;
+}
 const inventoryPrompt = "Repair the SQLite inventory consumer so warehouse retries never double-count stock, gaps are detected, and interrupted batches roll back. Preserve the public API and tests.";
 
 function NewTask({ onCreated }) {
@@ -32,7 +42,7 @@ function NewTask({ onCreated }) {
     }
   }
 
-  return <section className="panel compose">
+  return <section className="panel compose" id="new-task">
     <h2>New task</h2>
     <form onSubmit={submit}>
       <label htmlFor="repo">Repository</label>
@@ -61,9 +71,14 @@ function createdTime(value) {
   return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-function TaskList() {
+function TaskList({ repository, newTask }) {
   const [tasks, setTasks] = useState(null);
   const [error, setError] = useState("");
+  const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
+  useEffect(() => {
+    if (newTask) document.getElementById("repo")?.focus();
+  }, [newTask]);
   useEffect(() => {
     const controller = new AbortController();
     let timer;
@@ -84,19 +99,31 @@ function TaskList() {
     return () => { controller.abort(); clearTimeout(timer); };
   }, []);
 
+  const scoped = (tasks ?? []).filter(t => !repository || t.repo_url === `demo_repos/${repository}`);
+  const groups = {
+    All: scoped,
+    Active: scoped.filter(t => ["queued", "starting", "running"].includes(t.status)),
+    Succeeded: scoped.filter(t => t.status === "succeeded"),
+    Failed: scoped.filter(t => t.status === "failed"),
+  };
+  const visible = groups[filter].filter(t =>
+    [t.id, t.repo_url, t.prompt, t.status].join(" ").toLowerCase().includes(search.trim().toLowerCase()));
   return <>
-    <main><h1>Tasks</h1>
+    <main><div className="page-heading"><h1>{repositories[repository] ?? "Task runs"}</h1>
+      <input className="search" type="search" aria-label="Search tasks" placeholder="Search tasks…" value={search} onChange={e => setSearch(e.target.value)} /></div>
+      <div className="filters" aria-label="Filter by status">{Object.entries(groups).map(([label, rows]) =>
+        <button key={label} aria-pressed={filter === label} onClick={() => setFilter(label)}>{label} <span>{rows.length}</span></button>)}</div>
       <div className="layout">
         <section className="panel history">
-          <div className="section-head"><h2>Task history</h2>{tasks && <span className="count">{tasks.length}</span>}</div>
+          <div className="section-head"><h2>Task history</h2>{tasks && <span className="count">{visible.length}</span>}</div>
           {error && <p role="alert">{error}</p>}
-          {tasks?.length ? <ul>{tasks.map(task =>
+          {visible.length ? <ul>{visible.map(task =>
             <li key={task.id}>
-              <div className="row"><code>{task.repo_url}</code><span className={`status ${task.status}`}>{task.status}</span></div>
+              <div className="row"><RepoIcon name={task.repo_url.split("/").pop()} /><strong>{repositories[task.repo_url.split("/").pop()] ?? task.repo_url}</strong><span className={`status ${task.status}`}>{task.status}</span></div>
               <p className="task-prompt"><a href={`#/tasks/${task.id}`}>{task.prompt}</a></p>
               <small title={task.id}>#{task.id.slice(0, 8)} · {createdTime(task.created_at)}</small>
-            </li>)}</ul> : !error && <div className="empty"><strong>{tasks ? "No tasks yet" : "Loading tasks…"}</strong>
-              {tasks && <p>Submit a task to follow its progress here.</p>}</div>}
+            </li>)}</ul> : !error && <div className="empty"><strong>{!tasks ? "Loading tasks…" : tasks.length ? "No matching tasks" : "No tasks yet"}</strong>
+              {tasks?.length === 0 && <p>Submit a task to follow its progress here.</p>}</div>}
         </section>
         <NewTask onCreated={id => { window.location.hash = `/tasks/${id}`; }} />
       </div>
@@ -112,10 +139,21 @@ function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const id = hash.match(/^#\/tasks\/([a-f0-9]+)$/)?.[1];
-  return <>
-    <header><div className="bar"><strong className="brand"><span className="mark" aria-hidden="true">›_</span> CodeHarness</strong><span className="location">Workspace</span></div></header>
-    {id ? <TaskDetail key={id} id={id} /> : <TaskList />}
-  </>;
+  const repository = Object.keys(repositories).find(name => hash === `#/repos/${name}`);
+  const newTask = hash === "#/new";
+  return <div className="shell">
+    <aside className="sidebar">
+      <a href="#/" className="brand"><span className="mark" aria-hidden="true">✳</span>CodeHarness</a>
+      <nav aria-label="Workspace"><p className="nav-label">Workspace</p>
+        <a href="#/" aria-current={!repository && !newTask ? "page" : undefined}><span aria-hidden="true">▤</span>Task runs</a>
+        <a href="#/new" aria-current={newTask ? "page" : undefined} onClick={() => document.getElementById("repo")?.focus()}><span aria-hidden="true">＋</span>New task</a>
+        <div className="repo-nav"><p className="nav-label">Repositories</p>{Object.entries(repositories).map(([name, label]) =>
+          <a key={name} href={`#/repos/${name}`} aria-current={repository === name ? "page" : undefined}><RepoIcon name={name} />{label}</a>)}</div>
+      </nav>
+    </aside>
+    <div className="content"><header className="crumb"><a href="#/">Workspace</a><span>/</span>{id ? "Task detail" : newTask ? "New task" : repositories[repository] ?? "Task runs"}</header>
+      {id ? <TaskDetail key={id} id={id} /> : <TaskList key={repository} repository={repository} newTask={newTask} />}</div>
+  </div>;
 }
 
 createRoot(document.getElementById("root")).render(<App />);
