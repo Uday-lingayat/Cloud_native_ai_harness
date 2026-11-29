@@ -44,6 +44,26 @@ button:disabled { background: #e1e8de; color: #52604f; cursor: default; }
 [role="alert"], [role="status"] { margin-top: 14px; font-size: 14px; }
 [role="alert"] { color: #872f20; }
 .history [role="alert"] { padding: 0 24px 16px; }
+a { color: #21593f; text-underline-offset: 3px; }
+.back { display: inline-block; margin-bottom: 22px; }
+.detail-heading { display: flex; align-items: center; gap: 16px; }
+.detail-heading h1 { margin: 0; }
+.detail-meta { margin: 18px 0 8px; }
+.detail-prompt { margin-bottom: 24px; overflow-wrap: anywhere; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; }
+.trace { grid-row: span 2; }
+.pane-scroll { max-height: 240px; overflow: auto; padding: 16px; }
+.trace .pane-scroll { max-height: 570px; }
+.pane-scroll article + article { margin-top: 16px; }
+.pane-scroll pre { font: 13px/1.5 Consolas, monospace; margin: 5px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal .pane-scroll { background: #192e2b; color: #eff5ed; }
+.terminal small { color: #b0d2bd; }
+.diff .add { color: #225c32; background: #e1f4dc; }
+.diff .remove { color: #842e23; background: #fbe5df; }
+@media (max-width: 740px) {
+  .detail-grid { grid-template-columns: 1fr; }
+  .trace .pane-scroll { max-height: 240px; }
+}
 @media (max-width: 740px) {
   .layout { grid-template-columns: 1fr; }
   .compose { grid-row: 1; }

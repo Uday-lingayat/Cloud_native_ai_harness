@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { createTask, listTasks } from "./api.js";
+import { TaskDetail } from "./TaskDetail.jsx";
 import "./style.css";
 
 function NewTask({ onCreated }) {
@@ -20,7 +21,7 @@ function NewTask({ onCreated }) {
       const task = await createTask(repo, prompt);
       setNotice(`Task ${task.id.slice(0, 8)} queued.`);
       setPrompt("");
-      onCreated();
+      onCreated(task.id);
     } catch (err) {
       setError(`Could not confirm submission. Check the task list before retrying. ${err.message}`);
     } finally {
@@ -52,10 +53,9 @@ function createdTime(value) {
   return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-function App() {
+function TaskList() {
   const [tasks, setTasks] = useState(null);
   const [error, setError] = useState("");
-  const [revision, setRevision] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     let timer;
@@ -74,10 +74,9 @@ function App() {
     }
     refresh();
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [revision]);
+  }, []);
 
   return <>
-    <header><div className="bar"><strong className="brand"><span className="mark" aria-hidden="true">›_</span> CodeHarness</strong><span className="location">Workspace</span></div></header>
     <main><h1>Tasks</h1>
       <div className="layout">
         <section className="panel history">
@@ -86,14 +85,28 @@ function App() {
           {tasks?.length ? <ul>{tasks.map(task =>
             <li key={task.id}>
               <div className="row"><code>{task.repo_url}</code><span className={`status ${task.status}`}>{task.status}</span></div>
-              <p className="task-prompt">{task.prompt}</p>
+              <p className="task-prompt"><a href={`#/tasks/${task.id}`}>{task.prompt}</a></p>
               <small title={task.id}>#{task.id.slice(0, 8)} · {createdTime(task.created_at)}</small>
             </li>)}</ul> : !error && <div className="empty"><strong>{tasks ? "No tasks yet" : "Loading tasks…"}</strong>
               {tasks && <p>Submit a task to follow its progress here.</p>}</div>}
         </section>
-        <NewTask onCreated={() => setRevision(n => n + 1)} />
+        <NewTask onCreated={id => { window.location.hash = `/tasks/${id}`; }} />
       </div>
     </main>
+  </>;
+}
+
+function App() {
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const change = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  const id = hash.match(/^#\/tasks\/([a-f0-9]+)$/)?.[1];
+  return <>
+    <header><div className="bar"><strong className="brand"><span className="mark" aria-hidden="true">›_</span> CodeHarness</strong><span className="location">Workspace</span></div></header>
+    {id ? <TaskDetail key={id} id={id} /> : <TaskList />}
   </>;
 }
 

@@ -10,6 +10,14 @@ export function listTasks(signal) {
   return request("/tasks", { signal });
 }
 
+export function getTask(id, signal) {
+  return request(`/tasks/${encodeURIComponent(id)}`, { signal });
+}
+
+export function getEvents(id, signal) {
+  return request(`/tasks/${encodeURIComponent(id)}/events`, { signal });
+}
+
 export function createTask(repo, prompt) {
   return request("/tasks", {
     method: "POST",

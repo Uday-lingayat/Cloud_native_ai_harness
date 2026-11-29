@@ -3,8 +3,8 @@
 ## Current state
 
 - **Current phase:** Phase 3
-- **Last completed milestone:** 3.2 Frontend scaffold
-- **Current milestone:** 3.3 Task detail page (pending)
+- **Last completed milestone:** 3.3 Task detail page
+- **Current milestone:** 3.4 Frontend in Docker Compose (pending)
 - **Last updated:** 2026-11-29
 - **Does `make test` pass?** All 69 passed with Docker running, with zero skips.
 
@@ -64,7 +64,7 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Implement milestone 3.3, the live task detail page with Trace, Terminal, and Diff panes.
+Implement milestone 3.4 so one Compose command serves both the UI and the API.
 
 ## Known issues / open questions
 
@@ -131,6 +131,12 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-29 — Live task detail
+
+Submitting a task opens its detail page. Select a prompt in the task list to revisit its trace, terminal output, and patch. The detail page loads event history, follows one SSE stream, and batches updates every 100 ms. Each pane follows new output while the reader stays at its bottom.
+
+Verified in Chrome using MockLLM and live Docker. Task `395304c18c314669bd4473ab38ac2866` displayed trace events during startup and finished with the division patch and four independently passing tests. After a simulated network interruption, the displayed trace and terminal sequence IDs matched the API history. Reload restored the completed run. Checked the 375-pixel layout. All four frontend tests, the production build, all 69 backend tests, and Ruff passed. [Screenshot](proof/3.3/succeeded.png) · [Task result](proof/3.3/result.json)
 
 ### 2026-11-29 — Browser task workspace
 

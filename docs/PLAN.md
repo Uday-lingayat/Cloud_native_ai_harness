@@ -65,7 +65,7 @@ Do not start a phase until the previous phase's exit check passes.
 
 - [x] **3.1 SSE endpoint** `/tasks/{id}/stream` (history then live, dedupe by `seq`, no-buffer headers). *Done when:* `curl -N` shows events arriving live.
 - [x] **3.2 Frontend scaffold**: React + Vite, API client, task list page with polling, new task form.
-- [ ] **3.3 Task detail page**: Trace pane, Terminal pane (ANSI-aware), Diff pane; batched rendering; reconnect-safe.
+- [x] **3.3 Task detail page**: Trace pane, Terminal pane (ANSI-aware), Diff pane; batched rendering; reconnect-safe.
   *Done when:* submitting a task in the UI shows the trace updating live and the final diff.
 - [ ] **3.4 Frontend in docker-compose**. *Done when:* one `docker compose up` serves UI + API.
 
