@@ -1,0 +1,24 @@
+{
+  "task_id": "f15aa47c798c44a7b763e7b9cd9fc5a0",
+  "origin": "http://127.0.0.1:8000",
+  "provider": "mock",
+  "observed_browser_statuses": [
+    "starting",
+    "succeeded"
+  ],
+  "status": "succeeded",
+  "checks": [
+    {
+      "stage": "baseline",
+      "passed": 3,
+      "failed": 1
+    },
+    {
+      "stage": "independent check",
+      "passed": 4,
+      "failed": 0
+    }
+  ],
+  "patch": "diff --git a/calculator.py b/calculator.py\nindex cbecd8d..739a89b 100644\n--- a/calculator.py\n+++ b/calculator.py\n@@ -11,4 +11,4 @@ def multiply(left: float, right: float) -> float:\n \n \n def divide(left: float, right: float) -> float:\n-    return left // right\n+    return left / right\n",
+  "mobile_viewport_width": 375
+}

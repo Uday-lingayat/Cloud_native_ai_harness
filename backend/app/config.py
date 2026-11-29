@@ -31,6 +31,11 @@ def fixture_archive_dir() -> Path | None:
     return Path(location) if location else None
 
 
+def dashboard_dir() -> Path | None:
+    location = os.environ.get("CODEHARNESS_DASHBOARD_DIR")
+    return Path(location) if location else None
+
+
 @dataclass(frozen=True)
 class LLMSettings:
     provider: str

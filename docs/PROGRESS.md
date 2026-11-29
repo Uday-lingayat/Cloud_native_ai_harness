@@ -3,23 +3,20 @@
 ## Current state
 
 - **Current phase:** Phase 3
-- **Last completed milestone:** 3.3 Task detail page
-- **Current milestone:** 3.4 Frontend in Docker Compose (pending)
+- **Last completed milestone:** 3.4 Frontend in Docker Compose
+- **Current milestone:** Phase 3 exit recording (pending)
 - **Last updated:** 2026-11-29
 - **Does `make test` pass?** All 69 passed with Docker running, with zero skips.
 
 ## What works right now
 
-To open the task workspace on Windows, start Docker Desktop in Linux container mode and run these commands from the repository root. The Compose backend uses MockLLM. The Vite development server proxies API calls to port 8000.
+To open the task workspace on Windows, start Docker Desktop in Linux container mode. From a regular Git checkout, run `make sandbox-image` once to prepare the offline task image. Start the dashboard and API together:
 
 ```powershell
-make sandbox-image
 docker compose up --build --wait
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run dev
 ```
 
-Open the local URL printed by Vite (normally `http://127.0.0.1:5173`), select a demo repository, enter a prompt, and submit. The task list refreshes after submission and polls every two seconds. Run `npm.cmd --prefix frontend test` for the API-client tests and `npm.cmd --prefix frontend run build` for the production build.
+Open [the Compose dashboard](http://127.0.0.1:8000/), select a demo repository, enter a prompt, and submit. Compose uses MockLLM. The production frontend, task API, and live event stream share the same loopback port. For frontend development, run `npm.cmd --prefix frontend ci` and `npm.cmd --prefix frontend run dev` with the API running on port 8000.
 
 For the Compose demo, use Docker Desktop in Linux container mode and run these commands from the repository root. The build packages demo fixtures from Git HEAD, so run it in a regular Git checkout. Task history lives in the `backend-data` volume.
 
@@ -64,7 +61,7 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Implement milestone 3.4 so one Compose command serves both the UI and the API.
+Record the Phase 3 exit demo from form submission through live trace, baseline failure, passing independent tests, and the final patch.
 
 ## Known issues / open questions
 
@@ -131,6 +128,12 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-29 — Compose dashboard
+
+The Compose build compiles the dashboard in a Node stage and copies the production assets into the existing FastAPI image. The app serves them on port 8000 alongside the original task API and the dashboard's `/api/tasks` routes. Rebuilt the existing demo project with `docker compose -p codeharness-ui32 up --build --wait` to retain its task history.
+
+Chrome submitted a MockLLM calculator repair through the port 8000 dashboard and received trace events during startup. The page recovered after a simulated connection interruption and showed the final patch and four passing tests. All observed HTTP resource URLs shared the dashboard origin. The PowerShell Compose smoke check, 69 backend tests, four frontend tests, the bundled Vite build, and Ruff passed. [Screenshot](proof/3.4/succeeded.png) · [Task result](proof/3.4/result.json)
 
 ### 2026-11-29 — Live task detail
 

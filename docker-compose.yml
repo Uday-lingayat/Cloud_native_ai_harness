@@ -12,6 +12,7 @@ services:
     environment:
       DATABASE_URL: sqlite:////data/db.sqlite3
       LLM_PROVIDER: mock
+      CODEHARNESS_DASHBOARD_DIR: /app/dashboard
     ports:
       - "127.0.0.1:8000:8000"
     volumes:

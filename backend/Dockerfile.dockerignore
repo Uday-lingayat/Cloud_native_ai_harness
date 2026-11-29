@@ -1,6 +1,11 @@
 **
 !pyproject.toml
 !backend/app/**/*.py
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src/**
 !.git/HEAD
 !.git/refs/**
 !.git/packed-refs
