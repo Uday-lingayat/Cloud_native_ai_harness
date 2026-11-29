@@ -21,6 +21,7 @@ from app.sandbox.docker_sandbox import DockerSandbox
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCES = {
+    "demo_repos/inventory_stream": "consumer.py",
     "demo_repos/buggy_calc": "calculator.py",
     "demo_repos/date_ranges": "date_ranges.py",
 }

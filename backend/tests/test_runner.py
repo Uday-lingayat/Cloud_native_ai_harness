@@ -47,6 +47,7 @@ def enqueue(db: Engine, repo_url: str) -> str:
     [
         ("repair", "buggy_calc"),
         ("repair", "date_ranges"),
+        ("repair", "inventory_stream"),
         ("agent_error", "buggy_calc"),
         ("false_success", "buggy_calc"),
     ],
@@ -91,11 +92,11 @@ def test_runner_lifecycle(
         assert [e.seq for e in history] == list(range(1, len(history) + 1))
         if scenario == "repair":
             assert task.error is None and task.steps == 3
-            expected_change = (
-                "+    return left / right"
-                if fixture == "buggy_calc"
-                else "+    days = (end - start).days"
-            )
+            expected_change = {
+                "buggy_calc": "+    return left / right",
+                "date_ranges": "+    days = (end - start).days",
+                "inventory_stream": "+            if movement.offset <= checkpoint:",
+            }[fixture]
             assert expected_change in task.patch
             assert any(
                 e.data.get("stage") == "verification" and e.data["exit_code"] == 0

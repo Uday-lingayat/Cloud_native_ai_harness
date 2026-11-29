@@ -79,6 +79,8 @@ Do not start a phase until the previous phase's exit check passes.
 
 - [ ] **4.1 Concurrency control**: `MAX_CONCURRENT_TASKS` semaphore; queue excess tasks as `queued`. *Done when:* a test launches N tasks and only the cap run at once.
 - [ ] **4.2 Prebuilt image + repo cache**: cached bare clone, `git fetch` then checkout. *Done when:* startup time measured before and after.
+- [ ] **4.2a Bring your own public GitHub repository**: paste a project URL and browse its commits before submitting. Start with the default branch, let users switch branches or tags, and paginate until the entire selected history is reachable. Show the commit subject, author, date, and abbreviated SHA. Selecting a row pins the full SHA automatically. Show loading, empty, and retryable error states. Fetch the selected revision through the 4.2 cache and run supported offline Python/pytest projects in isolated sandboxes.
+  *Done when:* a user pastes a public GitHub URL, selects an older commit beyond the first page without typing a SHA, submits a task, and sees the exact revision, test results, and verified patch. A branch advancing after selection must not change the revision executed.
 - [ ] **4.3 Warm pool (optional)**: fresh idle containers, each used once, refilled in the background.
 - [ ] **4.4 Benchmark scripts** in `bench/`: sandbox-ready time (p50/p95 over many runs); N concurrent tasks with MockLLM (N = 10, 50, 100). Save raw results as files in `bench/results/`.
 - [ ] **4.5 Orphan cleanup script** (remove labeled containers older than X).

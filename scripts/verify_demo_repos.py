@@ -16,7 +16,7 @@ from app.runner.repair import check_outcomes
 from app.sandbox.docker_sandbox import DockerSandbox
 
 ROOT = Path(__file__).resolve().parents[1]
-DEMOS = ("buggy_calc", "date_ranges")
+DEMOS = ("buggy_calc", "date_ranges", "inventory_stream")
 
 
 def local_pytest(repo: Path, args: list[str]) -> tuple[int, str]:

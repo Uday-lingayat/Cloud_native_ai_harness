@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir -e .
 # Export only the reviewed fixtures from HEAD. The build mount stays out of image layers.
 RUN --mount=type=bind,source=.git,target=/source.git \
     mkdir -p /app/fixtures /data && \
-    for name in buggy_calc date_ranges; do \
+    for name in buggy_calc date_ranges inventory_stream; do \
         git --git-dir=/source.git archive --format=zip -o "/app/fixtures/$name.zip" HEAD \
             "demo_repos/$name" "scripts/reference_fixes/$name.patch" || exit 1; \
     done

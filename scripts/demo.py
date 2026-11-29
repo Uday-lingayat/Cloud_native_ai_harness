@@ -1,4 +1,4 @@
-"""Run the Phase 1 calculator demo using the same repair path as the task runner."""
+"""Run the inventory repair demo using the same repair path as the task runner."""
 
 import json
 from contextlib import closing
@@ -12,7 +12,7 @@ from app.runner.repair import SOURCES, repair, snapshot
 
 
 def main() -> None:
-    repo_url = "demo_repos/buggy_calc"
+    repo_url = "demo_repos/inventory_stream"
     events = []
 
     def emit_event(task_id: str, kind: str, data: dict[str, Any]) -> None:

@@ -6,7 +6,7 @@
 - **Last completed milestone:** 3.4 Frontend in Docker Compose
 - **Current milestone:** Phase 3 exit recording (pending)
 - **Last updated:** 2026-11-29
-- **Does `make test` pass?** All 69 passed with Docker running, with zero skips.
+- **Does `make test` pass?** All 70 passed with Docker running, with zero skips.
 
 ## What works right now
 
@@ -55,13 +55,13 @@ From the repository root, run `.\.venv\Scripts\python.exe -m app.db` to create t
 
 `make setup` installs the backend package, pytest, and Ruff in the project's Python 3.11 virtual environment. The example environment lists all six LLM settings and defaults to `mock`.
 
-The calculator and date-range demo repos each have a task README, a machine-readable manifest, and an independently runnable pytest suite. Their reference patches live in `scripts/reference_fixes/`.
+The inventory, calculator, and date-range demo repos each have a task README, a machine-readable manifest, and an independently runnable pytest suite. Their reference patches live in `scripts/reference_fixes/`.
 
 `DockerSandbox` runs commands and handles UTF-8 workspace files in a fresh offline container. Copy a repo before running commands or using the file helpers. Each container gets an anonymous writable workspace volume, removed during destruction. The orphan cleanup helper defaults to dry-run and accepts a minimum age and the full IDs of active tasks.
 
 ## Next step
 
-Record the Phase 3 exit demo from form submission through live trace, baseline failure, passing independent tests, and the final patch.
+Record the Phase 3 exit demo using the inventory stream challenge, from form submission through live trace, baseline failure, passing independent tests, and the final patch.
 
 ## Known issues / open questions
 
@@ -84,16 +84,18 @@ make lint
 make demo
 ```
 
-Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `69 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
+Use the Linux engine in Docker Desktop and confirm `docker version` prints a Server section. Building the image needs package downloads on a cold cache. Expect the backend suite to report `70 passed` and Ruff to report clean lint and formatting. Both verifier modes extract the committed fixtures from Git HEAD. Docker mode runs each baseline and each fixed copy in a fresh offline container. Both print:
 
 ```text
 buggy_calc: 3 passed, 1 failed
 buggy_calc: 4 passed, 0 failed
 date_ranges: 4 passed, 1 failed
 date_ranges: 5 passed, 0 failed
+inventory_stream: 4 passed, 4 failed
+inventory_stream: 8 passed, 0 failed
 ```
 
-`make demo` uses the provider selected in the environment or root `.env`. For a zero-cost run in PowerShell, set `$env:LLM_PROVIDER = 'mock'`, run `make demo`, then remove that override with `Remove-Item Env:LLM_PROVIDER`. The demo checks the committed calculator's expected failure, runs the agent, transfers its candidate calculator into a fresh sandbox with the original tests, and prints the verified diff. It permits up to eight model calls, checks a cumulative 20,000-token budget and a 180-second deadline, and disables provider retries.
+`make demo` uses the provider selected in the environment or root `.env`. For a zero-cost run in PowerShell, set `$env:LLM_PROVIDER = 'mock'`, run `make demo`, then remove that override with `Remove-Item Env:LLM_PROVIDER`. The demo checks the inventory consumer's four expected failures, runs the agent, and transfers its candidate consumer into a fresh sandbox with the original tests. It prints the diff only after all eight pass. It permits up to eight model calls, checks a cumulative 20,000-token budget and a 180-second deadline, and disables provider retries.
 
 For the first hosted demo, set `LLM_PROVIDER=openai_compatible`, `LLM_BASE_URL=https://openrouter.ai/api/v1`, `LLM_MODEL=openrouter/free`, and `LLM_MAX_RETRIES=0` in the ignored root `.env`. Put an OpenRouter key in `LLM_API_KEY`. The free router selects an available model supporting the requested tools and can select a different model on each call. Later, set `LLM_MODEL` to a specific tool-capable OpenRouter model ID. Check its price and set a spending limit before a paid run. [OpenRouter API keys](https://openrouter.ai/settings/keys) · [Free model routing](https://openrouter.ai/docs/guides/routing/routers/free-router)
 
@@ -128,6 +130,14 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-29 — Inventory recovery challenge and GitHub commit selection
+
+Made the SQLite warehouse inventory consumer the default dashboard and CLI demo. Its committed baseline fails on lost acknowledgements, overlapping deliveries, missing offsets, and interrupted batches. The reference repair applies stock movements and their per-warehouse checkpoint in one transaction. All eight original tests passed after repair on a temporary host copy and in offline containers, including the concurrent-consumer check.
+
+Chrome submitted the default inventory prompt to the Compose dashboard. MockLLM replayed the reference repair, and the independent sandbox confirmed eight passes against the original four-pass, four-failure baseline. [Dashboard screenshot](proof/inventory-stream/succeeded.png) · [Task result and patch](proof/inventory-stream/result.json)
+
+Added milestone 4.2a after repo caching. A pasted public GitHub URL opens a paginated commit picker with branch and tag selection. The chosen commit supplies the immutable SHA automatically. Implementation is scheduled for Phase 4.
 
 ### 2026-11-29 — Compose dashboard
 

@@ -4,9 +4,12 @@ import { createTask, listTasks } from "./api.js";
 import { TaskDetail } from "./TaskDetail.jsx";
 import "./style.css";
 
+const inventoryRepo = "demo_repos/inventory_stream";
+const inventoryPrompt = "Repair the SQLite inventory consumer so warehouse retries never double-count stock, gaps are detected, and interrupted batches roll back. Preserve the public API and tests.";
+
 function NewTask({ onCreated }) {
-  const [repo, setRepo] = useState("demo_repos/buggy_calc");
-  const [prompt, setPrompt] = useState("");
+  const [repo, setRepo] = useState(inventoryRepo);
+  const [prompt, setPrompt] = useState(inventoryPrompt);
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -33,7 +36,12 @@ function NewTask({ onCreated }) {
     <h2>New task</h2>
     <form onSubmit={submit}>
       <label htmlFor="repo">Repository</label>
-      <select id="repo" value={repo} disabled={sending} onChange={e => setRepo(e.target.value)}>
+      <select id="repo" value={repo} disabled={sending} onChange={e => {
+        const next = e.target.value;
+        setRepo(next);
+        if (!prompt || prompt === inventoryPrompt) setPrompt(next === inventoryRepo ? inventoryPrompt : "");
+      }}>
+        <option value={inventoryRepo}>demo_repos/inventory_stream</option>
         <option>demo_repos/buggy_calc</option>
         <option>demo_repos/date_ranges</option>
       </select>

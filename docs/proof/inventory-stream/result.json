@@ -1,0 +1,24 @@
+{
+  "task_id": "7206eede031347c4a7d15207aff42df7",
+  "origin": "http://127.0.0.1:8000",
+  "provider": "mock",
+  "observed_browser_statuses": [
+    "starting",
+    "succeeded"
+  ],
+  "status": "succeeded",
+  "checks": [
+    {
+      "stage": "baseline",
+      "passed": 4,
+      "failed": 4
+    },
+    {
+      "stage": "independent check",
+      "passed": 8,
+      "failed": 0
+    }
+  ],
+  "patch": "diff --git a/consumer.py b/consumer.py\nindex 1f42944..11c6b92 100644\n--- a/consumer.py\n+++ b/consumer.py\n@@ -13,26 +13,28 @@ class OffsetGap(ValueError):\n def apply_batch(path: Path, warehouse: str, movements: Iterable[Movement]) -> int:\n     \"\"\"Apply an ordered delivery and return the number of new movements.\"\"\"\n     applied = 0\n-    with closing(sqlite3.connect(path)) as db:\n+    with closing(sqlite3.connect(path)) as db, db:\n+        db.execute(\"BEGIN IMMEDIATE\")\n+        row = db.execute(\n+            \"SELECT last_offset FROM checkpoints WHERE warehouse = ?\", (warehouse,)\n+        ).fetchone()\n+        checkpoint = row[0] if row else 0\n         for movement in movements:\n-            with db:\n-                db.execute(\"BEGIN IMMEDIATE\")\n-                row = db.execute(\n-                    \"SELECT last_offset FROM checkpoints WHERE warehouse = ?\",\n-                    (warehouse,),\n-                ).fetchone()\n-                checkpoint = row[0] if row else 0\n-                if movement.offset == checkpoint:\n-                    continue\n-                db.execute(\n-                    \"\"\"INSERT INTO stock VALUES (?, ?, ?)\n-                       ON CONFLICT(warehouse, sku) DO UPDATE SET units = units + excluded.units\"\"\",\n-                    (warehouse, movement.sku, movement.delta),\n-                )\n-                db.execute(\n-                    \"\"\"INSERT INTO checkpoints VALUES (?, ?)\n-                       ON CONFLICT(warehouse) DO UPDATE SET last_offset = excluded.last_offset\"\"\",\n-                    (warehouse, movement.offset),\n-                )\n-                applied += 1\n+            if movement.offset <= checkpoint:\n+                continue\n+            if movement.offset != checkpoint + 1:\n+                raise OffsetGap(f\"expected {checkpoint + 1}, received {movement.offset}\")\n+            db.execute(\n+                \"\"\"INSERT INTO stock VALUES (?, ?, ?)\n+                   ON CONFLICT(warehouse, sku) DO UPDATE SET units = units + excluded.units\"\"\",\n+                (warehouse, movement.sku, movement.delta),\n+            )\n+            checkpoint = movement.offset\n+            applied += 1\n+        if applied:\n+            db.execute(\n+                \"\"\"INSERT INTO checkpoints VALUES (?, ?)\n+                   ON CONFLICT(warehouse) DO UPDATE SET last_offset = excluded.last_offset\"\"\",\n+                (warehouse, checkpoint),\n+            )\n     return applied\n",
+  "mobile_viewport_width": 375
+}
