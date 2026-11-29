@@ -3,12 +3,23 @@
 ## Current state
 
 - **Current phase:** Phase 3
-- **Last completed milestone:** 3.1 SSE endpoint
-- **Current milestone:** 3.2 Frontend scaffold (pending)
-- **Last updated:** 2026-11-28
+- **Last completed milestone:** 3.2 Frontend scaffold
+- **Current milestone:** 3.3 Task detail page (pending)
+- **Last updated:** 2026-11-29
 - **Does `make test` pass?** All 69 passed with Docker running, with zero skips.
 
 ## What works right now
+
+To open the task workspace on Windows, start Docker Desktop in Linux container mode and run these commands from the repository root. The Compose backend uses MockLLM. The Vite development server proxies API calls to port 8000.
+
+```powershell
+make sandbox-image
+docker compose up --build --wait
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev
+```
+
+Open the local URL printed by Vite (normally `http://127.0.0.1:5173`), select a demo repository, enter a prompt, and submit. The task list refreshes after submission and polls every two seconds. Run `npm.cmd --prefix frontend test` for the API-client tests and `npm.cmd --prefix frontend run build` for the production build.
 
 For the Compose demo, use Docker Desktop in Linux container mode and run these commands from the repository root. The build packages demo fixtures from Git HEAD, so run it in a regular Git checkout. Task history lives in the `backend-data` volume.
 
@@ -53,7 +64,7 @@ The calculator and date-range demo repos each have a task README, a machine-read
 
 ## Next step
 
-Implement milestone 3.2, the React and Vite scaffold with a polling task list and a new task form.
+Implement milestone 3.3, the live task detail page with Trace, Terminal, and Diff panes.
 
 ## Known issues / open questions
 
@@ -120,6 +131,12 @@ The smoke check skips when the key or explicit opt-in is absent. The default sui
 ---
 
 ## Session log (newest first, one entry per session)
+
+### 2026-11-29 — Browser task workspace
+
+Chrome submitted a calculator task through the React form and displayed queued, starting, running, and succeeded through polling. The Compose backend ran MockLLM and verified all four original tests in a fresh offline sandbox. Captured the [submitted form](proof/3.2/submit.png), [completed task](proof/3.2/succeeded.png), and [matching API result](proof/3.2/result.json). Verified the layout at 375 pixels and the launch instructions when opening the HTML directly. Both frontend tests and the production build passed. The backend suite passed all 69 tests and Ruff passed.
+
+An earlier browser check against a temporary Windows-hosted API timed out while its Git archive process was waiting. The completed check used the documented Compose backend. The verification stack runs under project name `codeharness-ui32` and can be stopped with `docker compose -p codeharness-ui32 down`.
 
 ### 2026-11-28 - Task event streaming
 

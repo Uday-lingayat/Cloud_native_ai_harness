@@ -210,6 +210,8 @@ tempCodeRunnerFile.py
 
 # Ruff stuff:
 .ruff_cache/
+frontend/node_modules/
+frontend/dist/
 
 # PyPI configuration file
 .pypirc
