@@ -1,0 +1,11 @@
+{
+  "task_prompt": "Repair the SQLite inventory consumer. Replayed warehouse deliveries must not change stock twice. Apply only contiguous new offsets, and leave both stock and the checkpoint unchanged if any part of a batch fails. Concurrent workers must agree on what was applied. Keep the public API and original tests.",
+  "test_command": "python -m pytest -q tests",
+  "expected_failing_tests": [
+    "tests/test_consumer.py::test_acknowledgement_lost",
+    "tests/test_consumer.py::test_overlapping_deliveries",
+    "tests/test_consumer.py::test_missing_offset",
+    "tests/test_consumer.py::test_interrupted_delivery"
+  ],
+  "test_count": 8
+}

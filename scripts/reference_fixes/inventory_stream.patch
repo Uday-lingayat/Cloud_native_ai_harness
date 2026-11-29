@@ -1,0 +1,48 @@
+--- a/consumer.py
++++ b/consumer.py
+@@ -16 +16,6 @@
+-    with closing(sqlite3.connect(path)) as db:
++    with closing(sqlite3.connect(path)) as db, db:
++        db.execute("BEGIN IMMEDIATE")
++        row = db.execute(
++            "SELECT last_offset FROM checkpoints WHERE warehouse = ?", (warehouse,)
++        ).fetchone()
++        checkpoint = row[0] if row else 0
+@@ -18,20 +23,17 @@
+-            with db:
+-                db.execute("BEGIN IMMEDIATE")
+-                row = db.execute(
+-                    "SELECT last_offset FROM checkpoints WHERE warehouse = ?",
+-                    (warehouse,),
+-                ).fetchone()
+-                checkpoint = row[0] if row else 0
+-                if movement.offset == checkpoint:
+-                    continue
+-                db.execute(
+-                    """INSERT INTO stock VALUES (?, ?, ?)
+-                       ON CONFLICT(warehouse, sku) DO UPDATE SET units = units + excluded.units""",
+-                    (warehouse, movement.sku, movement.delta),
+-                )
+-                db.execute(
+-                    """INSERT INTO checkpoints VALUES (?, ?)
+-                       ON CONFLICT(warehouse) DO UPDATE SET last_offset = excluded.last_offset""",
+-                    (warehouse, movement.offset),
+-                )
+-                applied += 1
++            if movement.offset <= checkpoint:
++                continue
++            if movement.offset != checkpoint + 1:
++                raise OffsetGap(f"expected {checkpoint + 1}, received {movement.offset}")
++            db.execute(
++                """INSERT INTO stock VALUES (?, ?, ?)
++                   ON CONFLICT(warehouse, sku) DO UPDATE SET units = units + excluded.units""",
++                (warehouse, movement.sku, movement.delta),
++            )
++            checkpoint = movement.offset
++            applied += 1
++        if applied:
++            db.execute(
++                """INSERT INTO checkpoints VALUES (?, ?)
++                   ON CONFLICT(warehouse) DO UPDATE SET last_offset = excluded.last_offset""",
++                (warehouse, checkpoint),
++            )
